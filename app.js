@@ -12,7 +12,14 @@
       fontes: "Fontes", alerta112: "Emergência: ligue 112", alertaMedico: "Procure um médico em breve",
       aviso: "Informação geral, baseada em evidência científica. Não substitui uma consulta, um diagnóstico ou um tratamento.",
       sobre: "Criado por João Martins, osteopata. Conteúdo revisto com base em revisões sistemáticas e normas clínicas (PubMed, Cochrane, NICE).",
-      privacidade: "Política de privacidade", resultados: (n) => n === 1 ? "1 resposta" : n + " respostas"
+      privacidade: "Política de privacidade", resultados: (n) => n === 1 ? "1 resposta" : n + " respostas",
+      instTitulo: "Instale a app no telemóvel", instBotao: "Instalar app", instFechar: "Agora não",
+      instAndroid: "Toque em “Instalar app”. A app fica no ecrã principal e funciona sem internet.",
+      instAndroidManual: "No Chrome, toque no menu ⋮ (canto superior direito) e escolha “Instalar app” ou “Adicionar ao ecrã principal”.",
+      instIos: "No Safari, toque no botão Partilhar (o quadrado com a seta para cima) e escolha “Adicionar ao ecrã principal”.",
+      instIosOutro: "No iPhone, a instalação só funciona no Safari. Copie o endereço e abra-o no Safari.",
+      instEmbutido: "Abriu esta página dentro de outra app (por exemplo o WhatsApp), que não permite instalar. Toque no menu ⋮ ou … e escolha “Abrir no Chrome” ou “Abrir no Safari”.",
+      copiar: "Copiar endereço", copiado: "Endereço copiado"
     },
     en: {
       nome: "João Martins Osteopath",
@@ -24,7 +31,14 @@
       fontes: "Sources", alerta112: "Emergency: call 112", alertaMedico: "See a doctor soon",
       aviso: "General information based on scientific evidence. It does not replace a consultation, diagnosis or treatment.",
       sobre: "Created by João Martins, osteopath. Content based on systematic reviews and clinical guidelines (PubMed, Cochrane, NICE).",
-      privacidade: "Privacy policy", resultados: (n) => n === 1 ? "1 answer" : n + " answers"
+      privacidade: "Privacy policy", resultados: (n) => n === 1 ? "1 answer" : n + " answers",
+      instTitulo: "Install the app on your phone", instBotao: "Install app", instFechar: "Not now",
+      instAndroid: "Tap “Install app”. The app goes on your home screen and works offline.",
+      instAndroidManual: "In Chrome, tap the ⋮ menu (top right) and choose “Install app” or “Add to Home screen”.",
+      instIos: "In Safari, tap the Share button (the square with an arrow pointing up) and choose “Add to Home Screen”.",
+      instIosOutro: "On iPhone, installing only works in Safari. Copy the address and open it in Safari.",
+      instEmbutido: "You opened this page inside another app (for example WhatsApp), which cannot install apps. Tap the ⋮ or … menu and choose “Open in Chrome” or “Open in Safari”.",
+      copiar: "Copy address", copiado: "Address copied"
     }
   };
 
@@ -54,6 +68,49 @@
       termos.every((t) => INDICE[a.id].includes(t)));
   }
 
+  // ---------- Instalação ----------
+  let pedidoInstalar = null;
+  let instFechado = false;
+  try { instFechado = localStorage.getItem("jmo-inst-fechado") === "1"; } catch (e) { }
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); pedidoInstalar = e; desenhar(); });
+  window.addEventListener("appinstalled", () => { pedidoInstalar = null; instFechado = true; desenhar(); });
+
+  const ua = navigator.userAgent || "";
+  const instalada = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const ehIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const ehAndroid = /Android/i.test(ua);
+  const embutido = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Messenger|Snapchat|TikTok|LinkedInApp|\bwv\b/i.test(ua);
+  const ehSafariIos = ehIos && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua) && !embutido;
+
+  function cartaoInstalar() {
+    const x = u();
+    if (instalada() || instFechado || (!ehIos && !ehAndroid && !pedidoInstalar)) return "";
+    let texto, botao = "", copiar = false;
+    if (embutido) { texto = x.instEmbutido; copiar = true; }
+    else if (pedidoInstalar) { texto = x.instAndroid; botao = `<button class="btn" id="inst-sim" type="button">${x.instBotao}</button>`; }
+    else if (ehIos) { texto = ehSafariIos ? x.instIos : x.instIosOutro; copiar = !ehSafariIos; }
+    else texto = x.instAndroidManual;
+    return `
+      <section class="cartao instalar">
+        <p class="rotulo">${x.instTitulo}</p>
+        <p>${texto}</p>
+        <div class="inst-botoes">${botao}${copiar ? `<button class="btn sec" id="inst-copiar" type="button">${x.copiar}</button>` : ""}<button class="btn texto" id="inst-nao" type="button">${x.instFechar}</button></div>
+      </section>`;
+  }
+
+  function ligarInstalar() {
+    const sim = document.getElementById("inst-sim");
+    if (sim) sim.onclick = async () => { pedidoInstalar.prompt(); try { await pedidoInstalar.userChoice; } catch (e) { } pedidoInstalar = null; desenhar(); };
+    const nao = document.getElementById("inst-nao");
+    if (nao) nao.onclick = () => { instFechado = true; try { localStorage.setItem("jmo-inst-fechado", "1"); } catch (e) { } desenhar(); };
+    const cp = document.getElementById("inst-copiar");
+    if (cp) cp.onclick = async () => {
+      const url = location.href.split("#")[0];
+      try { await navigator.clipboard.writeText(url); cp.textContent = u().copiado; }
+      catch (e) { prompt(u().copiar, url); }
+    };
+  }
+
   // ---------- Desenho ----------
   function cartao(a) {
     const x = a[idioma];
@@ -80,6 +137,7 @@
 
     const lista = filtrados();
     vista.innerHTML = `
+      ${cartaoInstalar()}
       <section class="abertura"><h1>${x.titulo}</h1><p>${x.intro}</p></section>
 
       <section class="faixa-urgencia" aria-label="${x.emergencia}">
@@ -112,6 +170,7 @@
       <p><a href="privacidade.html#${idioma}">${x.privacidade}</a> · v${VERSAO_APP}</p>`;
 
     ligar();
+    ligarInstalar();
     if (manterFoco) { const c = document.getElementById("campo-pesquisa"); c.focus(); c.setSelectionRange(c.value.length, c.value.length); }
   }
 

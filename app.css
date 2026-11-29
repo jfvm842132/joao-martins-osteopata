@@ -78,6 +78,11 @@ a { color: var(--teal); }
 .btn:disabled { opacity: 0.55; cursor: default; }
 .btn.texto { background: transparent; color: var(--teal); min-height: 40px; padding: 0 4px; align-self: flex-start; }
 
+/* Instalação */
+.cartao.instalar { background: var(--soft); border-color: transparent; }
+.inst-botoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn.sec { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+
 /* Guia */
 .faixa-urgencia { display: flex; gap: 10px; flex-wrap: wrap; }
 .faixa-urgencia .btn { flex: 1 1 150px; text-decoration: none; }
