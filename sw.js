@@ -1,7 +1,7 @@
-// Service worker: a app abre mesmo com rede fraca; as perguntas precisam sempre de internet.
-const VERSAO = "v1";
+// Service worker: guarda a app e o conteúdo para funcionar sem internet.
+const VERSAO = "v2";
 const CACHE = "jmo-" + VERSAO;
-const FICHEIROS = ["./", "./index.html", "./app.css", "./app.js", "./config.js", "./privacidade.html", "./manifest.webmanifest",
+const FICHEIROS = ["./", "./index.html", "./app.css", "./app.js", "./conteudo.js", "./privacidade.html", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/logo-emblema.png", "./icons/logo-completo.png"];
 
 self.addEventListener("install", (e) => {
