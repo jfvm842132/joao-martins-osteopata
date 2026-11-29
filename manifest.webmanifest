@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "João Martins Osteopata",
+  "short_name": "JM Osteopata",
+  "description": "Dúvidas sobre dor, inflamação e movimento, respondidas com base na evidência científica. Questions about pain, inflammation and movement, answered with scientific evidence.",
+  "lang": "pt-PT",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1B4A7A",
+  "categories": ["health", "medical", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
